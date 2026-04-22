@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Inventory Control</h2>
+
+<div style="display:flex; gap:20px; margin-top:20px;">
+
+    <a href="{% url 'current_stock' %}">
+        <button>Current Stock</button>
+    </a>
+
+    <a href="{% url 'items_ordered' %}">
+        <button>Items Ordered</button>
+    </a>
+
+    <a href="{% url 'product_catalog' %}">
+        <button>Product Catalog</button>
+    </a>
+
+</div>
+
+{% endblock %}

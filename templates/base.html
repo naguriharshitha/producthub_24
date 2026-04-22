@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ProductHub</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <span class="logo">LOGO</span>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <ul>
+            <li><a href="{% url 'new_sales' %}">New Sales Call</a></li>
+            <li><a href="#">Order Pipeline</a></li>
+            <li><a href="{% url 'inventory' %}">Inventory Control</a></li>
+            <li><a href="#">Partner Portal</a></li>
+            <li><a href="#">Finance Logs</a></li>
+        </ul>
+    </div>
+
+    <!-- CENTER CONTENT -->
+    <div class="content">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+        <h4>Notifications</h4>
+        <p class="completed">✔ Completed Tasks</p>
+        <p class="pending">✘ Pending Tasks</p>
+    </div>
+
+</div>
+
+</body>
+</html>

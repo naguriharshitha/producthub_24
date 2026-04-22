@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>New Sales Call</h2>
+
+<a href="{% url 'start_call' %}">
+    <button>Start a Call</button>
+</a>
+
+<a href="{% url 'recent_quotes' %}">
+    <button>My Recent Quotes</button>
+</a>
+
+{% endblock %}

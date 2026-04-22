@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Edit User</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <input type="text" name="username" value="{{ user.username }}"><br><br>
+
+    <input type="password" name="password" placeholder="New Password (optional)"><br><br>
+
+    <input type="text" name="permission_by" value="{{ user.permission_by }}"><br><br>
+
+    <select name="category">
+        <option value="ADMIN" {% if user.category == 'ADMIN' %}selected{% endif %}>Admin</option>
+        <option value="SALES" {% if user.category == 'SALES' %}selected{% endif %}>Sales</option>
+        <option value="PROCUREMENT" {% if user.category == 'PROCUREMENT' %}selected{% endif %}>Procurement</option>
+        <option value="MANAGEMENT" {% if user.category == 'MANAGEMENT' %}selected{% endif %}>Management</option>
+        <option value="FINANCE" {% if user.category == 'FINANCE' %}selected{% endif %}>Finance</option>
+    </select><br><br>
+
+    <button type="submit">Update</button>
+</form>
+
+{% endblock %}

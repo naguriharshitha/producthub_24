@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Admin Dashboard</h2>
+
+<!-- ================= ADD USER FORM ================= -->
+
+<h3>Add User</h3>
+
+<form method="POST" action="{% url 'add_user' %}">
+    {% csrf_token %}
+
+    <input type="text" name="username" placeholder="Enter Username" required><br><br>
+
+    <input type="password" name="password" placeholder="Enter Password" required><br><br>
+
+    <input type="text" name="permission_by" placeholder="Permission By"><br><br>
+
+    <select name="category" required>
+        <option value="">Select Category</option>
+        <option value="ADMIN">Admin</option>
+        <option value="SALES">Sales Representative</option>
+        <option value="PROCUREMENT">Procurement</option>
+        <option value="MANAGEMENT">Management</option>
+        <option value="FINANCE">Finance</option>
+    </select><br><br>
+
+    <button type="submit">Add User</button>
+</form>
+
+<hr>
+
+<!-- ================= USER TABLE ================= -->
+
+<h3>User List</h3>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Username</th>
+        <th>Category</th>
+        <th>Permission By</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for user in users %}
+    <tr>
+        <td>{{ user.username }}</td>
+        <td>{{ user.category }}</td>
+        <td>{{ user.permission_by }}</td>
+        <td>
+            <a href="{% url 'edit_user' user.id %}">Edit</a> |
+            <a href="{% url 'delete_user' user.id %}">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+{% endblock %}
