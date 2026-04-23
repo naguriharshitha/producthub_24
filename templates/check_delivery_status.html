@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.page-container {
+    padding: 20px;
+}
+
+.page-container h2 {
+    margin-bottom: 20px;
+    color: #1f2d3d;
+}
+
+/* Search bar */
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.search-box input {
+    padding: 10px;
+    width: 250px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.search-box button {
+    padding: 10px 16px;
+    border: none;
+    background-color: #2c3e50;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.search-box button:hover {
+    background-color: #1a252f;
+}
+
+/* Table */
+.table-container {
+    max-width: 800px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+th {
+    background-color: #f4f7fb;
+}
+
+/* Status badges */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+/* Colors */
+.status-red {
+    background-color: #ffe5e5;
+    color: #d63031;
+}
+
+.status-yellow {
+    background-color: #fff6e0;
+    color: #e1a200;
+}
+
+.status-green {
+    background-color: #e6f9ec;
+    color: #27ae60;
+}
+</style>
+
+<div class="page-container">
+
+    <h2>Check Delivery Status</h2>
+
+    <!-- Search -->
+    <form method="GET">
+        <div class="search-box">
+            <input type="text" name="job_number" placeholder="Enter Job Number" required>
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
+    <!-- Results -->
+    {% if job %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Job Number</th>
+                    <th>Customer Name</th>
+                    <th>Total Quantity</th>
+                    <th>Delivery Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ job.job_number }}</td>
+                    <td>{{ job.customer_name }}</td>
+                    <td>{{ job.total_quantity }}</td>
+                    <td>
+                        {% if job.delivery_status == "In Godown" %}
+                            <span class="status-badge status-red">In Godown</span>
+                        {% elif job.delivery_status == "On the Way" %}
+                            <span class="status-badge status-yellow">On the Way</span>
+                        {% elif job.delivery_status == "Delivered" %}
+                            <span class="status-badge status-green">Delivered</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

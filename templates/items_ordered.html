@@ -1,5 +1,114 @@
 {% extends 'base.html' %}
 {% block content %}
-<h2>Items Ordered</h2>
-<p>Ordered items will appear here</p>
+
+<style>
+    .order-container {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        color: #2c3e50;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+    }
+
+    th {
+        background-color: #2c3e50;
+        color: white;
+        padding: 12px;
+    }
+
+    td {
+        padding: 10px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    tr:hover {
+        background-color: #f5f7fa;
+    }
+
+    /* Fixed columns styling */
+    td:first-child,
+    td:nth-child(2),
+    td:nth-child(3) {
+        font-weight: 600;
+        color: #2c3e50;
+        background-color: #f8fafc;
+    }
+
+    input {
+        padding: 6px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        text-align: center;
+    }
+
+    .save-btn {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background-color: #2c3e50;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .save-btn:hover {
+        background-color: #1a252f;
+    }
+</style>
+
+<div class="order-container">
+    <h2>Items Ordered</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Serial No.</th>
+                    <th>Indoor Model</th>
+                    <th>Outdoor Model</th>
+                    <th>Ordered Quantity</th>
+                    <th>Delivery Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ order.inventory.indoor_model }}</td>
+                    <td>{{ order.inventory.outdoor_model }}</td>
+
+                    <td>
+                        <input type="number"
+                               name="qty_{{ order.id }}"
+                               value="{{ order.ordered_quantity }}"
+                               min="0">
+                    </td>
+
+                    <td>
+                        <input type="date"
+                               name="date_{{ order.id }}"
+                               value="{{ order.delivery_date|date:'Y-m-d' }}">
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <button type="submit" class="save-btn">Save Changes</button>
+    </form>
+</div>
+
 {% endblock %}

@@ -1,77 +1,123 @@
-{% load static %}
-<!DOCTYPE html>
-<html>
-<head>
-<title>Sales Chat</title>
+{% extends 'base.html' %}
+
+{% block title %}Start Call A{% endblock %}
+
+{% block content %}
 
 <style>
-body { font-family: Arial; background:#ece5dd; margin:0; }
-
+/* Chat container (NOT body anymore) */
 .chat-container {
-    display:flex; flex-direction:column; height:100vh;
+    display:flex;
+    flex-direction:column;
+    height:calc(100vh - 100px);
+    background:#ece5dd;
     padding-right:300px;
 }
 
-.chat-box { flex:1; padding:15px; overflow-y:auto; }
+.chat-box {
+    flex:1;
+    padding:15px;
+    overflow-y:auto;
+}
 
 .message {
-    max-width:60%; padding:10px 15px; margin:8px 0;
-    border-radius:10px; font-size:14px;
+    max-width:60%;
+    padding:10px 15px;
+    margin:8px 0;
+    border-radius:10px;
+    font-size:14px;
 }
 
 .bot { background:#fff; align-self:flex-start; }
 .user { background:#dcf8c6; align-self:flex-end; }
 
 .input-area {
-    display:flex; padding:10px; background:white;
+    display:flex;
+    padding:10px;
+    background:white;
 }
 
 .input-area input {
-    flex:1; padding:10px; border-radius:20px;
+    flex:1;
+    padding:10px;
+    border-radius:20px;
     border:1px solid #ccc;
 }
 
-button {
-    margin-left:10px; padding:10px;
-    background:#25d366; color:white;
-    border:none; border-radius:20px;
+.input-area button {
+    margin-left:10px;
+    padding:10px;
+    background:#25d366;
+    color:white;
+    border:none;
+    border-radius:20px;
     cursor:pointer;
 }
 
 /* Calculator */
 .calculator-container {
-    position:fixed; top:20px; right:20px;
+    position:fixed;
+    top:70px;
+    right:20px;
 }
 
 .calculator {
-    width:240px; padding:12px; border-radius:12px;
-    background:#fff; box-shadow:0 8px 20px rgba(0,0,0,0.2);
+    width:260px;
+    padding:15px;
+    border-radius:16px;
+    background:#f7f7f7;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
 }
 
 #calc-display {
-    width:100%; height:45px; margin-bottom:10px;
-    text-align:right; padding:8px;
-    border-radius:8px; border:none; background:#f1f3f5;
+    width:100%;
+    height:55px;
+    margin-bottom:12px;
+    text-align:right;
+    padding:10px;
+    border-radius:12px;
+    border:none;
+    background:#e9ecef;
+    font-size:20px;
 }
 
 .buttons {
-    display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
 }
 
 .calculator button {
-    height:42px; border-radius:8px;
-    background:#e4e6eb; border:none;
+    height:50px;
+    border-radius:12px;
+    border:none;
+    background:#dfe3e8;
+    font-size:16px;
+    cursor:pointer;
 }
 
-.equals { grid-row:span 2; background:#25d366; color:white; }
-.zero { grid-column:span 2; }
+.equals {
+    grid-row: span 2;
+    background:#25d366 !important;
+    color:white;
+}
+
+.zero {
+    grid-column: span 2;
+}
 
 table { margin-top:10px; border-collapse:collapse; }
 td, th { padding:6px; border:1px solid #ccc; text-align:center; }
-</style>
-</head>
 
-<body>
+.invoice-card {
+    background:#fff;
+    border-radius:12px;
+    padding:12px;
+    margin-top:10px;
+    max-width:320px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+</style>
 
 <div class="chat-container">
     <div id="chat-box" class="chat-box"></div>
@@ -111,19 +157,16 @@ td, th { padding:6px; border:1px solid #ccc; text-align:center; }
 </div>
 
 <script>
-
-/* ---------------- STATE ---------------- */
 let index = 0;
 
 const steps = [
  {key:"name",q:"Enter customer name"},
- {key:"area",q:"Area"},
+ {key:"area",q:"Which Area"},
  {key:"property",q:"Flat or Independent House"},
  {key:"rooms",q:"Number of rooms"},
  {key:"room_size",q:"Size of each room"},
  {key:"approx_area",q:"Approximate Area"},
  {key:"series",q:"Select Series",type:"dropdown"},
- {key:"tonnage",q:"Select Tonnage",type:"table"},
  {key:"power",q:"Power available"},
  {key:"discount",q:"Discount (%)"},
  {key:"confirm",q:"Go Ahead? (yes/no)"}
@@ -131,14 +174,12 @@ const steps = [
 
 let answers = {};
 
-/* ---------------- DATA ---------------- */
 const pricing = {
  "G": {"1":58550,"1.5":73000,"1.9":83100},
  "JZ":{"1":48900,"1.5":61600,"1.9":71000},
  "AMZ":{"1":45000,"1.5":54000,"1.9":63000}
 };
 
-/* ---------------- CHAT ---------------- */
 function addMessage(text,type){
  let d=document.createElement("div");
  d.className="message "+type;
@@ -146,174 +187,42 @@ function addMessage(text,type){
  document.getElementById("chat-box").appendChild(d);
 }
 
-/* ---------------- ASK ---------------- */
 function ask(){
  let step=steps[index];
  if(!step){ finish(); return;}
-
  addMessage(step.q,"bot");
-
- if(step.type==="dropdown") renderDropdown();
- if(step.type==="table") renderTable();
 }
 
-/* ---------------- DROPDOWN ---------------- */
-function renderDropdown(){
- let s=document.createElement("select");
- s.id="series";
- s.innerHTML=`
- <option value="G">G Series</option>
- <option value="JZ">JZ Series</option>
- <option value="AMZ">AMZ Series</option>`;
- document.getElementById("chat-box").appendChild(s);
-}
-
-/* ---------------- TABLE ---------------- */
-function renderTable(){
-    let series = answers.series;
-
-    let div = document.createElement("div");
-
-    div.innerHTML = `
-    <table>
-    <tr><th>Ton</th><th>Price</th><th>Qty</th></tr>
-    ${["1","1.5","1.9"].map(t=>`
-    <tr>
-        <td>${t}</td>
-        <td>${pricing[series][t]}</td>
-        <td>
-            <input type="number" id="q-${t}" value="0" min="0" onchange="calc()">
-        </td>
-    </tr>`).join("")}
-    </table>
-    <div id="totals"></div>
-    `;
-
-    document.getElementById("chat-box").appendChild(div);
-}
-
-/* ---------------- CALC ---------------- */
-function calc(){
-    let s = answers.series;
-    if(!s) return;
-
-    let total = 0;
-
-    ["1","1.5","1.9"].forEach(t=>{
-        let qty = parseInt(document.getElementById(`q-${t}`).value || 0);
-        total += pricing[s][t] * qty;
-    });
-
-    let discount = answers.discount || 0;
-    let after = total - (total * discount / 100);
-    let gst = after * 0.18;
-    let grand = after + gst;
-
-    document.getElementById("totals").innerHTML =
-        `Total: ${total}<br>
-         GST: ${gst.toFixed(0)}<br>
-         Grand: ${grand.toFixed(0)}`;
-}
-/* ---------------- SEND ---------------- */
 function sendAnswer(){
-    let step = steps[index];
-    let val = document.getElementById("answer").value;
+ let val=document.getElementById("answer").value.trim();
+ if(!val) return;
 
-    if(step.type === "dropdown"){
-        val = document.getElementById("series").value;
+ let step=steps[index];
+ answers[step.key]=val;
 
-        // ✅ IMPORTANT: save BEFORE moving ahead
-        answers[step.key] = val;
+ addMessage(val,"user");
 
-        addMessage(val,"user");
-
-        index++;
-        document.getElementById("answer").value = "";
-
-        ask(); // now table gets correct series
-        return;
-    }
-
-    if(step.type === "table"){
-        val = {
-            "1": document.getElementById("q-1").value,
-            "1.5": document.getElementById("q-1.5").value,
-            "1.9": document.getElementById("q-1.9").value
-        };
-    }
-
-    answers[step.key] = val;
-
-    addMessage(JSON.stringify(val),"user");
-
-    if(step.key==="power"){
-        checkPower();
-    }
-
-    index++;
-    document.getElementById("answer").value="";
-    ask();
+ index++;
+ document.getElementById("answer").value="";
+ ask();
 }
 
-/* ---------------- POWER ---------------- */
-function checkPower(){
- let p=answers.power;
- let t=answers.tonnage;
-
- let total=(t["1"]*0.2)+(t["1.5"]*0.3)+(t["1.9"]*0.4);
-
- if(total<=p) alert("✅ Possible");
- else alert("❌ Not possible");
-}
-
-/* ---------------- BACK ---------------- */
 function goBack(){
  if(index>0){ index--; ask(); }
 }
 
-/* ---------------- FINISH ---------------- */
 function finish(){
  addMessage("Chat completed","bot");
-
- if(answers.confirm==="yes"){
- addMessage("Generate Quote","bot");
- }
-
- saveChat();
 }
 
-/* ---------------- SAVE ---------------- */
-function saveChat(){
- fetch("/save-chat/",{
- method:"POST",
- headers:{
- "Content-Type":"application/json",
- "X-CSRFToken":getCookie("csrftoken")
- },
- body:JSON.stringify(answers)
- });
-}
-
-/* ---------------- COOKIE ---------------- */
-function getCookie(name){
- let v=null;
- document.cookie.split(";").forEach(c=>{
- if(c.trim().startsWith(name+"=")) v=c.split("=")[1];
- });
- return v;
-}
-
-/* ---------------- CALCULATOR ---------------- */
+/* Calculator */
 let d=document.getElementById("calc-display");
 function append(v){d.value+=v;}
 function clearDisplay(){d.value="";}
 function deleteLast(){d.value=d.value.slice(0,-1);}
 function calculate(){try{d.value=eval(d.value);}catch{d.value="Error";}}
 
-/* start */
 ask();
-
 </script>
 
-</body>
-</html>
+{% endblock %}

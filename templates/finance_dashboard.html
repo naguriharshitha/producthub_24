@@ -2,9 +2,194 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Finance Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Top Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background-color: #243447;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 20px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background-color: #2f4050;
+            color: white;
+            padding-top: 60px;
+            height: 100%;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar li {
+            padding: 15px 20px;
+            cursor: pointer;
+        }
+
+        .sidebar li:hover {
+            background-color: #1c2b36;
+        }
+
+        /* Main Content */
+        .content {
+            flex: 1;
+            padding: 70px 20px 20px 20px;
+            background-color: #f5f6fa;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 250px;
+            background-color: #eaeaea;
+            padding: 70px 15px 15px 15px;
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background-color: #eef3ff;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .card p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .status-green {
+            color: green;
+        }
+
+        .status-red {
+            color: red;
+        }
+    </style>
 </head>
+
 <body>
+
+    <!-- Header -->
+    <div class="header">
+        LOGO
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <ul>
+            <li onclick="goTo('sales')">Sales Call</li>
+            <li onclick="goTo('orders')">Order Pipeline</li>
+            <li onclick="goTo('inventory')">Inventory Control</li>
+            <li onclick="goTo('partner')">Partner Portal</li>
+            <li onclick="goTo('finance')"><b>Finance Logs</b></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+        <h2>Finance Dashboard</h2>
+        <p>Manage Proforma Invoices, Payments, and Receipts</p>
+
+        <div class="card-grid">
+
+            <div class="card" onclick="navigate('upload-pi')">
+                <h3>Upload PI</h3>
+                <p>Upload new Proforma Invoice</p>
+            </div>
+
+            <div class="card" onclick="navigate('search-pi')">
+                <h3>Search PI</h3>
+                <p>Find existing PI records</p>
+            </div>
+
+            <div class="card" onclick="navigate('update-payment')">
+                <h3>Update Payment Status</h3>
+                <p>Modify payment details</p>
+            </div>
+
+            <div class="card" onclick="navigate('check-payment')">
+                <h3>Check Payment Status</h3>
+                <p>Track payment progress</p>
+            </div>
+
+            <div class="card" onclick="navigate('upload-receipt')">
+                <h3>Upload Receipt</h3>
+                <p>Add payment receipts</p>
+            </div>
+
+            <div class="card" onclick="navigate('search-receipt')">
+                <h3>Search Receipt</h3>
+                <p>View uploaded receipts</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+        <h3>Notifications</h3>
+        <p class="status-green">✔ Completed Tasks</p>
+        <p class="status-red">✘ Pending Tasks</p>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        function navigate(section) {
+            alert("Redirecting to " + section);
+
+            // Replace with actual pages later
+            // Example:
+            // window.location.href = section + ".html";
+        }
+
+        function goTo(section) {
+            alert("Going to " + section);
+
+            // Example navigation
+            // window.location.href = section + ".html";
+        }
+    </script>
 
 </body>
 </html>

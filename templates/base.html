@@ -1,9 +1,9 @@
+{% load static %}
 <!DOCTYPE html>
 <html>
 <head>
-    <title>ProductHub</title>
+    <title>{% block title %}ProductHub{% endblock %}</title>
 
-    {% load static %}
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 </head>
 <body>
@@ -19,11 +19,11 @@
     <!-- LEFT SIDEBAR -->
     <div class="sidebar">
         <ul>
-            <li><a href="{% url 'new_sales' %}">New Sales Call</a></li>
+            <li><a href="{% url 'sales_dashboard' %}">Sales Call</a></li>
             <li><a href="#">Order Pipeline</a></li>
             <li><a href="{% url 'inventory' %}">Inventory Control</a></li>
             <li><a href="#">Partner Portal</a></li>
-            <li><a href="#">Finance Logs</a></li>
+            <li><a href="{% url 'finance_dashboard' %}">Finance Logs</a></li>
         </ul>
     </div>
 

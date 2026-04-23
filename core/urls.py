@@ -1,5 +1,8 @@
 from django.urls import path
 from . import views
+from .views import generate_quote
+
+
 
 urlpatterns = [
     path('', views.login_view, name='login'),
@@ -9,11 +12,9 @@ urlpatterns = [
     path('add-user/', views.add_user, name='add_user'),
     path('delete-user/<int:user_id>/', views.delete_user, name='delete_user'),
     path('edit-user/<int:user_id>/', views.edit_user, name='edit_user'),
-    path('sales-dashboard/', views.sales_dashboard, name='sales_dashboard'),
     path('procurement-dashboard/', views.procurement_dashboard, name='procurement_dashboard'),
     path('finance-dashboard/', views.finance_dashboard, name='finance_dashboard'),
     path('management-dashboard/', views.management_dashboard, name='management_dashboard'),
-    path('new-sales/', views.new_sales, name='new_sales'),
     path('start-call/', views.start_call, name='start_call'),
     path('chat/', views.chat_view, name='chat'),
     path('save-response/', views.save_response, name='save_response'),
@@ -23,4 +24,22 @@ urlpatterns = [
     path('current-stock/', views.current_stock, name='current_stock'),
     path('items-ordered/', views.items_ordered, name='items_ordered'),
     path('product-catalog/', views.product_catalog, name='product_catalog'),
+    path('generate-quote/', generate_quote),
+    path('update-delivery-status/', views.update_delivery_status, name='update_delivery_status'),
+    path('check-delivery-status/', views.check_delivery_status, name='check_delivery_status'),
+    path('upload-internal-po/', views.upload_internal_po, name='upload_internal_po'),
+    path('search-internal-po/', views.search_internal_po, name='search_internal_po'),
+    path('finance-dashboard/', views.finance_dashboard, name='finance_dashboard'),
+    path('sales-dashboard/', views.sales_dashboard, name='sales_dashboard'),
+
+    path('call-a/', views.call_a_dashboard, name='call_a_dashboard'),
+    path('call-b/', views.call_b_dashboard, name='call_b_dashboard'),
+
+    path('start-call-a/', views.start_call_a, name='start_call_a'),
+    path('edit-call-a/', views.edit_call_a, name='edit_call_a'),
+    path('search-quotes/', views.search_quotes, name='search_quotes'),
+
+    path('start-call-b/', views.start_call_b, name='start_call_b'),
+    path('edit-call-b/', views.edit_call_b, name='edit_call_b'),
+    path('search-ocf/', views.search_ocf, name='search_ocf'),
 ]

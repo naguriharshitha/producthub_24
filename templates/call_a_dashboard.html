@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Call A{% endblock %}
+
+{% block content %}
+
+<h2>CALL A</h2>
+<p>Manage Call A Activities</p>
+
+<div class="card-grid">
+
+    <div class="card" onclick="window.location.href='{% url 'start_call_a' %}'">
+        <h3>Start Call A</h3>
+    </div>
+
+    <div class="card" onclick="window.location.href='{% url 'edit_call_a' %}'">
+        <h3>Edit Call A</h3>
+    </div>
+
+    <div class="card" onclick="window.location.href='{% url 'search_quotes' %}'">
+        <h3>Search Quotes</h3>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,5 +1,117 @@
 {% extends 'base.html' %}
 {% block content %}
-<h2>Current Stock</h2>
-<p>Stock details will come here</p>
+
+<style>
+    .stock-container {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        color: #2c3e50;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+    }
+
+    th {
+        background-color: #2c3e50;
+        color: white;
+        padding: 12px;
+        font-weight: 600;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    tr:hover {
+        background-color: #f5f7fa;
+    }
+
+    /* Highlight fixed columns */
+    td:first-child,
+    td:nth-child(2),
+    td:nth-child(3) {
+        font-weight: 600;
+        color: #2c3e50;
+        background-color: #f8fafc;
+    }
+
+    .badge {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: bold;
+        display: inline-block;
+        min-width: 50px;
+    }
+
+    .stock {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .booked {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .available {
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+</style>
+
+<div class="stock-container">
+    <h2>Current Stock</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Serial No.</th>
+                <th>Indoor Model</th>
+                <th>Outdoor Model</th>
+                <th>Quantity in Stock</th>
+                <th>Quantity Pre-booked</th>
+                <th>Quantity Available</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in inventory %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.indoor_model }}</td>
+                <td>{{ item.outdoor_model }}</td>
+
+                <td>
+                    <span class="badge stock">
+                        {{ item.stock }}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="badge booked">
+                        {{ item.booked }}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="badge available">
+                        {{ item.available }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
 {% endblock %}
