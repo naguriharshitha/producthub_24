@@ -5,6 +5,7 @@
     <title>{% block title %}ProductHub{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
 
@@ -20,7 +21,7 @@
     <div class="sidebar">
         <ul>
             <li><a href="{% url 'sales_dashboard' %}">Sales Call</a></li>
-            <li><a href="#">Order Pipeline</a></li>
+            <li><a href="{% url 'order_pipeline' %}">Order Pipeline</a></li>
             <li><a href="{% url 'inventory' %}">Inventory Control</a></li>
             <li><a href="#">Partner Portal</a></li>
             <li><a href="{% url 'finance_dashboard' %}">Finance Logs</a></li>

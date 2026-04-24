@@ -23,6 +23,12 @@ from .models import JobQuantity, InternalPO
 from django.shortcuts import render
 from django.http import HttpResponse
 from .models import Job
+from .models import Finance
+from django.http import JsonResponse
+from .models import CallA
+from django.shortcuts import render
+from django.views.decorators.csrf import csrf_exempt
+import json
 # ================= LOGIN =================
 
 def login_view(request):
@@ -405,3 +411,176 @@ def edit_call_b(request):
 def search_ocf(request):
     return HttpResponse("Search OCF Page")
 
+def order_pipeline(request):
+    return render(request, 'order_pipeline.html')
+
+def finance_dashboard(request):
+    if request.method == "POST":
+        record_id = request.POST.get("id")
+        record = Finance.objects.get(id=record_id)
+
+        record.pi_number = request.POST.get("pi_number")
+        record.payment_status = request.POST.get("payment_status")
+        record.receipt_number = request.POST.get("receipt_number")
+        record.save()
+
+        return redirect("finance_dashboard")
+
+    jobs = Finance.objects.all()
+    return render(request, "finance_dashboard.html", {"jobs": jobs})
+
+def save_chat(request):
+    if request.method == "POST":
+        data = json.loads(request.body)
+
+        tonnage = data.get("tonnage", {})
+
+        total = 0
+        pricing = {
+            "G": {"1":58550,"1.5":73000,"1.9":83100},
+            "JZ":{"1":48900,"1.5":61600,"1.9":71000},
+            "AMZ":{"1":45000,"1.5":54000,"1.9":63000}
+        }
+
+        series = data["series"]
+
+        for t,q in tonnage.items():
+            total += pricing[series][t] * q
+
+        discount = float(data.get("discount",0))
+        discount_amount = total * discount / 100
+        net = total - discount_amount
+        gst = net * 0.18
+        grand = net + gst
+
+        obj = CallA.objects.create(
+            name=data.get("name"),
+            area=data.get("area"),
+            rooms=data.get("rooms"),
+            room_size=data.get("room_size"),
+            approx_area=data.get("approx_area"),
+            series=series,
+            ton_1=tonnage.get("1",0),
+            ton_1_5=tonnage.get("1.5",0),
+            ton_1_9=tonnage.get("1.9",0),
+            power=data.get("power"),
+            discount=discount,
+            subtotal=total,
+            discount_amount=discount_amount,
+            gst=gst,
+            grand_total=grand
+        )
+
+        return JsonResponse({"status":"saved","id":obj.id})
+
+def calla_dashboard(request):
+    data = CallA.objects.all().order_by("-created_at")
+    return render(request, "calla_dashboard.html", {"data": data})
+
+def calla_records(request):
+    data = CallA.objects.all().order_by("-created_at")
+    return render(request, "calla_records.html", {"data": data})
+
+@csrf_exempt
+def update_calla(request, id):
+    if request.method == "POST":
+        obj = CallA.objects.get(id=id)
+        data = json.loads(request.body)
+
+        obj.name = data.get("name")
+        obj.area = data.get("area")
+        obj.rooms = data.get("rooms")
+        obj.room_size = data.get("room_size")
+        obj.approx_area = data.get("approx_area")
+        obj.series = data.get("series")
+
+        obj.ton_1 = data.get("ton_1")
+        obj.ton_1_5 = data.get("ton_1_5")
+        obj.ton_1_9 = data.get("ton_1_9")
+
+        obj.power = data.get("power")
+        obj.discount = data.get("discount")
+
+        # 🔁 RECALCULATE
+        pricing = {
+            "G": {"1":58550,"1.5":73000,"1.9":83100},
+            "JZ":{"1":48900,"1.5":61600,"1.9":71000},
+            "AMZ":{"1":45000,"1.5":54000,"1.9":63000}
+        }
+
+        total = (
+            pricing[obj.series]["1"] * obj.ton_1 +
+            pricing[obj.series]["1.5"] * obj.ton_1_5 +
+            pricing[obj.series]["1.9"] * obj.ton_1_9
+        )
+
+        disc_amt = total * obj.discount / 100
+        net = total - disc_amt
+        gst = net * 0.18
+        grand = net + gst
+
+        obj.subtotal = total
+        obj.discount_amount = disc_amt
+        obj.gst = gst
+        obj.grand_total = grand
+
+        obj.save()
+
+        return JsonResponse({"status":"updated"})
+
+@csrf_exempt
+def update_status(request, id):
+    obj = CallA.objects.get(id=id)
+
+    data = json.loads(request.body)
+    obj.call_status = data.get("status")
+
+    obj.save()
+
+    return JsonResponse({"status": "updated"})
+
+def edit_call_a(request, id):
+
+    obj = CallA.objects.get(id=id)
+
+    if request.method == "POST":
+
+        call_status = obj.call_status  # ✅ preserve
+
+        obj.approx_area = request.POST["approx_area"]
+        obj.series = request.POST["series"]
+        obj.ton_1 = int(request.POST["ton_1"])
+        obj.ton_1_5 = int(request.POST["ton_1_5"])
+        obj.ton_1_9 = int(request.POST["ton_1_9"])
+        obj.power = request.POST["power"]
+        obj.discount = float(request.POST["discount"])
+
+        pricing = {
+            "G": {"1":58550,"1.5":73000,"1.9":83100},
+            "JZ":{"1":48900,"1.5":61600,"1.9":71000},
+            "AMZ":{"1":45000,"1.5":54000,"1.9":63000}
+        }
+
+        total = (
+            pricing[obj.series]["1"] * obj.ton_1 +
+            pricing[obj.series]["1.5"] * obj.ton_1_5 +
+            pricing[obj.series]["1.9"] * obj.ton_1_9
+        )
+
+        disc = total * obj.discount / 100
+        net = total - disc
+        gst = net * 0.18
+        grand = net + gst
+
+        obj.subtotal = total
+        obj.discount_amount = disc
+        obj.gst = gst
+        obj.grand_total = grand
+
+        obj.call_status = call_status  # ✅ restore
+
+        obj.save()
+
+        return redirect("/calla-records/")
+
+    return render(request, "edit_calla.html", {"d": obj})

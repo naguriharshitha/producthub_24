@@ -36,10 +36,17 @@ urlpatterns = [
     path('call-b/', views.call_b_dashboard, name='call_b_dashboard'),
 
     path('start-call-a/', views.start_call_a, name='start_call_a'),
-    path('edit-call-a/', views.edit_call_a, name='edit_call_a'),
+    path("edit-call-a/<int:id>/", views.edit_call_a, name="edit_call_a"),
     path('search-quotes/', views.search_quotes, name='search_quotes'),
 
     path('start-call-b/', views.start_call_b, name='start_call_b'),
     path('edit-call-b/', views.edit_call_b, name='edit_call_b'),
     path('search-ocf/', views.search_ocf, name='search_ocf'),
+    path('order-pipeline/', views.order_pipeline, name='order_pipeline'),
+    path("finance-dashboard/", views.finance_dashboard, name="finance_dashboard"),
+    path("save-chat/", views.save_chat),
+    path("calla-dashboard/", views.calla_dashboard),
+    path("update-calla/<int:id>/", views.update_calla, name="update_calla"),
+    path("calla-records/", views.calla_records, name="calla_records"),
+    path("update-status/<int:id>/", views.update_status),
 ]

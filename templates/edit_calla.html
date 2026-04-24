@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="form-card">
+
+<h2>Edit Call A</h2>
+
+<form method="POST">
+{% csrf_token %}
+
+<label>Customer Name</label>
+<input value="{{d.name}}" disabled>
+
+<label>Approx Area</label>
+<input name="approx_area" value="{{d.approx_area}}">
+
+<label>Series</label>
+<select name="series">
+<option {% if d.series == "G" %}selected{% endif %}>G</option>
+<option {% if d.series == "JZ" %}selected{% endif %}>JZ</option>
+<option {% if d.series == "AMZ" %}selected{% endif %}>AMZ</option>
+</select>
+
+<label>a1 (1 Ton)</label>
+<input name="ton_1" value="{{d.ton_1}}">
+
+<label>a2 (1.5 Ton)</label>
+<input name="ton_1_5" value="{{d.ton_1_5}}">
+
+<label>a3 (1.9 Ton)</label>
+<input name="ton_1_9" value="{{d.ton_1_9}}">
+
+<label>Power</label>
+<input name="power" value="{{d.power}}">
+
+<label>Discount</label>
+<input name="discount" value="{{d.discount}}">
+
+<br>
+
+<button type="submit" class="submit-btn">📄 Generate Quote & Save</button>
+
+</form>
+
+</div>
+
+<style>
+
+.form-card{
+ width:400px;
+ margin:30px auto;
+ background:white;
+ padding:20px;
+ border-radius:12px;
+ box-shadow:0 6px 20px rgba(0,0,0,0.1);
+}
+
+input, select{
+ width:100%;
+ padding:8px;
+ margin:6px 0;
+ border-radius:6px;
+ border:1px solid #ccc;
+}
+
+.submit-btn{
+ width:100%;
+ padding:10px;
+ background:#25d366;
+ border:none;
+ color:white;
+ border-radius:6px;
+}
+
+</style>
+
+{% endblock %}

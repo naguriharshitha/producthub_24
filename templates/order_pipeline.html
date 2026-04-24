@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Order Pipeline{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/order_pipeline.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<h1>Order Pipeline</h1>
+
+<div class="search-box">
+    <input type="text" id="jobNumber" placeholder="Enter Job Number">
+    <button onclick="searchJob()">Search</button>
+</div>
+
+<div id="pipelineContainer" class="pipeline hidden">
+
+    <div class="step" id="step1">
+        <div class="circle">1</div>
+        <p>Quote Generated</p>
+    </div>
+
+    <div class="line" id="line1"></div>
+
+    <div class="step" id="step2">
+        <div class="circle">2</div>
+        <p>PI Generated</p>
+    </div>
+
+    <div class="line" id="line2"></div>
+
+    <div class="step" id="step3">
+        <div class="circle">3</div>
+        <p>Payment Done</p>
+    </div>
+
+    <div class="line" id="line3"></div>
+
+    <div class="step" id="step4">
+        <div class="circle">4</div>
+        <p>Delivered / Closed</p>
+    </div>
+
+</div>
+
+<p id="message" class="message"></p>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/order_pipeline.js"></script>
+{% endblock %}

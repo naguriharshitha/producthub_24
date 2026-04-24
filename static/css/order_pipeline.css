@@ -1,0 +1,91 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    margin: 0;
+}
+
+.container {
+    width: 80%;
+    margin: 50px auto;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+/* Search Box */
+.search-box {
+    margin-bottom: 40px;
+}
+
+.search-box input {
+    padding: 10px;
+    width: 250px;
+    font-size: 16px;
+}
+
+.search-box button {
+    padding: 10px 20px;
+    margin-left: 10px;
+    background-color: #2d89ef;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.search-box button:hover {
+    background-color: #1b5fbf;
+}
+
+/* Pipeline */
+.pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Step */
+.step {
+    text-align: center;
+}
+
+.circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid #ccc;
+    line-height: 40px;
+    margin: auto;
+    background-color: white;
+    font-weight: bold;
+}
+
+/* Active Step */
+.active .circle {
+    border-color: #28a745;
+    background-color: #28a745;
+    color: white;
+}
+
+/* Line */
+.line {
+    width: 80px;
+    height: 4px;
+    background-color: #ccc;
+}
+
+/* Active Line */
+.line.active {
+    background-color: #28a745;
+}
+
+/* Message */
+.message {
+    margin-top: 20px;
+    color: red;
+}

@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card-container">
+    <h2>Call A Records</h2>
+
+    <div class="table-card">
+        <table class="modern-table">
+
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Approx Area</th>
+                    <th>Series</th>
+                    <th>Quantity</th>
+                    <th>Grand</th>
+                    <th>Call Gained?</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for d in data %}
+                <tr>
+
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.approx_area }}</td>
+                    <td>{{ d.series }}</td>
+
+                    <td>
+                        <div class="qty-box">
+                            1T: {{ d.ton_1 }} <br>
+                            1.5T: {{ d.ton_1_5 }} <br>
+                            1.9T: {{ d.ton_1_9 }}
+                        </div>
+                    </td>
+
+                    <td class="grand">₹{{ d.grand_total }}</td>
+
+                    <td>
+                        <label class="switch">
+                            <input type="checkbox"
+                                {% if d.call_status == "Gained" %}checked{% endif %}
+                                onchange="toggleStatus({{d.id}}, this)">
+                            <span class="slider"></span>
+                        </label>
+
+                        <div id="status-{{d.id}}"
+                             class="status-text {% if d.call_status == 'Gained' %}status-gained{% else %}status-lost{% endif %}">
+                            {{ d.call_status }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <button class="edit-btn" onclick="editCall({{d.id}})">✏ Edit</button>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+<style>
+
+/* PAGE */
+.card-container {
+    padding: 20px;
+}
+
+/* CARD */
+.table-card {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    padding: 15px;
+    margin-top: 15px;
+}
+
+/* TABLE */
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.modern-table thead {
+    background: linear-gradient(90deg, #25d366, #1ebc5c);
+    color: white;
+}
+
+.modern-table th {
+    padding: 12px;
+    text-align: left;
+}
+
+.modern-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.modern-table tbody tr:hover {
+    background: #f9fdfb;
+}
+
+/* QUANTITY */
+.qty-box {
+    background: #f5f7fa;
+    padding: 6px 8px;
+    border-radius: 6px;
+}
+
+/* GRAND */
+.grand {
+    font-weight: bold;
+}
+
+/* BUTTON */
+.edit-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #007bff;
+    color: white;
+    cursor: pointer;
+}
+
+.edit-btn:hover {
+    background: #0056b3;
+}
+
+/* TOGGLE */
+.switch {
+    position: relative;
+    width: 40px;
+    height: 20px;
+    display: inline-block;
+}
+
+.switch input { display:none; }
+
+.slider {
+    position: absolute;
+    background: #ccc;
+    border-radius: 20px;
+    top:0; left:0; right:0; bottom:0;
+}
+
+.slider:before {
+    content:"";
+    position:absolute;
+    height:14px; width:14px;
+    left:3px; bottom:3px;
+    background:white;
+    border-radius:50%;
+}
+
+input:checked + .slider {
+    background:#25d366;
+}
+
+input:checked + .slider:before {
+    transform:translateX(18px);
+}
+
+.status-text {
+    font-size: 12px;
+}
+
+.status-gained { color: green; }
+.status-lost { color: red; }
+
+</style>
+
+<script>
+function toggleStatus(id, el){
+
+ let status = el.checked ? "Gained" : "Lost";
+
+ fetch(`/update-status/${id}/`,{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json",
+   "X-CSRFToken": getCookie("csrftoken")
+  },
+  body: JSON.stringify({status:status})
+ })
+ .then(r=>r.json())
+ .then(()=>{
+   document.getElementById(`status-${id}`).innerText = status;
+ });
+}
+
+function editCall(id){
+ window.location.href = `/edit-call-a/${id}/`;
+}
+
+function getCookie(name){
+ let v=null;
+ document.cookie.split(";").forEach(c=>{
+ if(c.trim().startsWith(name+"=")) v=c.split("=")[1];
+ });
+ return v;
+}
+</script>
+
+{% endblock %}

@@ -1,195 +1,139 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Finance Dashboard</title>
+{% extends "base.html" %}
+{% load static %}
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            display: flex;
-            height: 100vh;
-        }
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/finance_dashboard.css' %}">
+{% endblock %}
 
-        /* Top Header */
-        .header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 50px;
-            background-color: #243447;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding-right: 20px;
-            font-weight: bold;
-            z-index: 1000;
-        }
+{% block content %}
 
-        /* Sidebar */
-        .sidebar {
-            width: 220px;
-            background-color: #2f4050;
-            color: white;
-            padding-top: 60px;
-            height: 100%;
-        }
+<div class="container">
 
-        .sidebar ul {
-            list-style: none;
-            padding: 0;
-        }
+    <h2 class="title">Finance Dashboard</h2>
 
-        .sidebar li {
-            padding: 15px 20px;
-            cursor: pointer;
-        }
-
-        .sidebar li:hover {
-            background-color: #1c2b36;
-        }
-
-        /* Main Content */
-        .content {
-            flex: 1;
-            padding: 70px 20px 20px 20px;
-            background-color: #f5f6fa;
-        }
-
-        /* Right Panel */
-        .right-panel {
-            width: 250px;
-            background-color: #eaeaea;
-            padding: 70px 15px 15px 15px;
-        }
-
-        /* Cards */
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
-        }
-
-        .card {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            cursor: pointer;
-            transition: 0.3s ease;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            background-color: #eef3ff;
-        }
-
-        .card h3 {
-            margin-bottom: 10px;
-            color: #2c3e50;
-        }
-
-        .card p {
-            color: #7f8c8d;
-            font-size: 14px;
-        }
-
-        .status-green {
-            color: green;
-        }
-
-        .status-red {
-            color: red;
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- Header -->
-    <div class="header">
-        LOGO
+    <!-- 🔍 Search Bar -->
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search by Job Number...">
+        <button onclick="searchJob()">Search</button>
     </div>
 
-    <!-- Sidebar -->
-    <div class="sidebar">
-        <ul>
-            <li onclick="goTo('sales')">Sales Call</li>
-            <li onclick="goTo('orders')">Order Pipeline</li>
-            <li onclick="goTo('inventory')">Inventory Control</li>
-            <li onclick="goTo('partner')">Partner Portal</li>
-            <li onclick="goTo('finance')"><b>Finance Logs</b></li>
-        </ul>
+    <!-- 📊 Table -->
+    <div class="table-wrapper">
+        <table id="financeTable">
+            <thead>
+                <tr>
+                    <th>Job Number</th>
+                    <th>Customer Name</th>
+                    <th>Total Amount</th>
+                    <th>PI Number</th>
+                    <th>Payment Status</th>
+                    <th>Receipt Number</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in jobs %}
+                <tr>
+                    <td>{{ item.job_number }}</td>
+                    <td>{{ item.customer_name }}</td>
+                    <td>₹ {{ item.total_amount }}</td>
+                    <td>{{ item.pi_number|default:"-" }}</td>
+                    <td>
+                        <span class="status {{ item.payment_status|lower }}">
+                            {{ item.payment_status|default:"Pending" }}
+                        </span>
+                    </td>
+                    <td>{{ item.receipt_number|default:"-" }}</td>
+                    <td>
+                        <button class="edit-btn"
+                            onclick="openEditModal(
+                                '{{ item.id }}',
+                                '{{ item.job_number }}',
+                                '{{ item.customer_name }}',
+                                '{{ item.total_amount }}',
+                                '{{ item.pi_number }}',
+                                '{{ item.payment_status }}',
+                                '{{ item.receipt_number }}'
+                            )">
+                            Edit
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 
-    <!-- Main Content -->
-    <div class="content">
-        <h2>Finance Dashboard</h2>
-        <p>Manage Proforma Invoices, Payments, and Receipts</p>
+    <!-- ❌ Not Found -->
+    <p id="notFound" class="not-found">No matching job found</p>
 
-        <div class="card-grid">
+</div>
 
-            <div class="card" onclick="navigate('upload-pi')">
-                <h3>Upload PI</h3>
-                <p>Upload new Proforma Invoice</p>
-            </div>
+<!-- ✏️ Edit Modal -->
+<div id="editModal" class="modal">
 
-            <div class="card" onclick="navigate('search-pi')">
-                <h3>Search PI</h3>
-                <p>Find existing PI records</p>
-            </div>
+    <div class="modal-content">
 
-            <div class="card" onclick="navigate('update-payment')">
-                <h3>Update Payment Status</h3>
-                <p>Modify payment details</p>
-            </div>
-
-            <div class="card" onclick="navigate('check-payment')">
-                <h3>Check Payment Status</h3>
-                <p>Track payment progress</p>
-            </div>
-
-            <div class="card" onclick="navigate('upload-receipt')">
-                <h3>Upload Receipt</h3>
-                <p>Add payment receipts</p>
-            </div>
-
-            <div class="card" onclick="navigate('search-receipt')">
-                <h3>Search Receipt</h3>
-                <p>View uploaded receipts</p>
-            </div>
-
+        <div class="modal-header">
+            <h3>Edit Finance Details</h3>
+            <span class="close" onclick="closeModal()">&times;</span>
         </div>
+
+        <form method="POST" id="editForm">
+            {% csrf_token %}
+
+            <input type="hidden" id="recordId" name="id">
+
+            <div class="form-group">
+                <label>Job Number</label>
+                <input type="text" id="jobNumber" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Customer Name</label>
+                <input type="text" id="customerName" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Total Amount</label>
+                <input type="text" id="amount" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>PI Number</label>
+                <input type="text" id="piNumber" name="pi_number" required>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Status</label>
+                <select id="paymentStatus" name="payment_status">
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Receipt Number</label>
+                <input type="text" id="receiptNumber" name="receipt_number">
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="update-btn">Update</button>
+                <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+            </div>
+
+        </form>
+
     </div>
+</div>
 
-    <!-- Right Panel -->
-    <div class="right-panel">
-        <h3>Notifications</h3>
-        <p class="status-green">✔ Completed Tasks</p>
-        <p class="status-red">✘ Pending Tasks</p>
-    </div>
+{% endblock %}
 
-    <!-- JavaScript -->
-    <script>
-        function navigate(section) {
-            alert("Redirecting to " + section);
-
-            // Replace with actual pages later
-            // Example:
-            // window.location.href = section + ".html";
-        }
-
-        function goTo(section) {
-            alert("Going to " + section);
-
-            // Example navigation
-            // window.location.href = section + ".html";
-        }
-    </script>
-
-</body>
-</html>
+{% block extra_js %}
+<script src="{% static 'js/finance_dashboard.js' %}"></script>
+{% endblock %}

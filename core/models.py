@@ -4,7 +4,6 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-
 class User(AbstractUser):
     CATEGORY_CHOICES = [
         ('ADMIN', 'Admin'),
@@ -146,3 +145,47 @@ class PrebookedStock(models.Model):
 class Job(models.Model):
     job_number = models.CharField(max_length=100)
     payment_status = models.CharField(max_length=50)
+
+class Finance(models.Model):
+    job_number = models.CharField(max_length=50)
+    customer_name = models.CharField(max_length=100)
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+
+    pi_number = models.CharField(max_length=50, blank=True)
+    payment_status = models.CharField(max_length=20, blank=True)
+    receipt_number = models.CharField(max_length=50, blank=True)
+
+class CallA(models.Model):
+
+    name = models.CharField(max_length=100)
+    area = models.CharField(max_length=200)
+
+    rooms = models.IntegerField(null=True, blank=True)
+    room_size = models.FloatField(null=True, blank=True)
+    approx_area = models.FloatField(null=True, blank=True)
+
+    series = models.CharField(max_length=10)
+
+    ton_1 = models.IntegerField(default=0)
+    ton_1_5 = models.IntegerField(default=0)
+    ton_1_9 = models.IntegerField(default=0)
+
+    power = models.FloatField()
+    discount = models.FloatField()
+
+    subtotal = models.FloatField()
+    discount_amount = models.FloatField()
+    gst = models.FloatField()
+    grand_total = models.FloatField()
+
+    # ✅ 👉 ADD IT HERE (anywhere inside class is fine)
+    call_status = models.CharField(
+        max_length=10,
+        choices=[("Lost","Lost"),("Gained","Gained")],
+        default="Lost"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name

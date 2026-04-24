@@ -1,64 +1,46 @@
-{% extends 'base.html' %}
-
-{% block title %}Start Call A{% endblock %}
-
-{% block content %}
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sales Chat</title>
 
 <style>
-/* Chat container (NOT body anymore) */
+body { font-family: Arial; background:#ece5dd; margin:0; }
+
 .chat-container {
-    display:flex;
-    flex-direction:column;
-    height:calc(100vh - 100px);
-    background:#ece5dd;
+    display:flex; flex-direction:column; height:100vh;
     padding-right:300px;
 }
 
-.chat-box {
-    flex:1;
-    padding:15px;
-    overflow-y:auto;
-}
+.chat-box { flex:1; padding:15px; overflow-y:auto; }
 
 .message {
-    max-width:60%;
-    padding:10px 15px;
-    margin:8px 0;
-    border-radius:10px;
-    font-size:14px;
+    max-width:60%; padding:10px 15px; margin:8px 0;
+    border-radius:10px; font-size:14px;
 }
 
 .bot { background:#fff; align-self:flex-start; }
 .user { background:#dcf8c6; align-self:flex-end; }
 
 .input-area {
-    display:flex;
-    padding:10px;
-    background:white;
+    display:flex; padding:10px; background:white;
 }
 
 .input-area input {
-    flex:1;
-    padding:10px;
-    border-radius:20px;
+    flex:1; padding:10px; border-radius:20px;
     border:1px solid #ccc;
 }
 
-.input-area button {
-    margin-left:10px;
-    padding:10px;
-    background:#25d366;
-    color:white;
-    border:none;
-    border-radius:20px;
+button {
+    margin-left:10px; padding:10px;
+    background:#25d366; color:white;
+    border:none; border-radius:20px;
     cursor:pointer;
 }
 
 /* Calculator */
 .calculator-container {
-    position:fixed;
-    top:70px;
-    right:20px;
+    position:fixed; top:20px; right:20px;
 }
 
 .calculator {
@@ -79,6 +61,7 @@
     border:none;
     background:#e9ecef;
     font-size:20px;
+    box-sizing:border-box;
 }
 
 .buttons {
@@ -93,31 +76,45 @@
     border:none;
     background:#dfe3e8;
     font-size:16px;
-    cursor:pointer;
+    color:#000;
 }
 
 .equals {
-    grid-row: span 2;
+    grid-row:span 2;
     background:#25d366 !important;
     color:white;
 }
 
-.zero {
-    grid-column: span 2;
-}
+.zero { grid-column:span 2; }
 
-table { margin-top:10px; border-collapse:collapse; }
-td, th { padding:6px; border:1px solid #ccc; text-align:center; }
-
+/* Invoice Card */
 .invoice-card {
     background:#fff;
     border-radius:12px;
     padding:12px;
     margin-top:10px;
-    max-width:320px;
-    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.invoice-row {
+    display:flex;
+    justify-content:space-between;
+    margin:5px 0;
+}
+
+.invoice-divider {
+    border-top:1px dashed #ccc;
+    margin:6px 0;
+}
+
+.invoice-total {
+    font-weight:bold;
+    font-size:15px;
 }
 </style>
+</head>
+
+<body>
 
 <div class="chat-container">
     <div id="chat-box" class="chat-box"></div>
@@ -125,7 +122,6 @@ td, th { padding:6px; border:1px solid #ccc; text-align:center; }
     <div class="input-area">
         <input id="answer" placeholder="Type...">
         <button onclick="sendAnswer()">Send</button>
-        <button onclick="goBack()">⬅</button>
     </div>
 </div>
 
@@ -157,19 +153,23 @@ td, th { padding:6px; border:1px solid #ccc; text-align:center; }
 </div>
 
 <script>
+
 let index = 0;
 
 const steps = [
- {key:"name",q:"Enter customer name"},
- {key:"area",q:"Which Area"},
- {key:"property",q:"Flat or Independent House"},
- {key:"rooms",q:"Number of rooms"},
- {key:"room_size",q:"Size of each room"},
- {key:"approx_area",q:"Approximate Area"},
- {key:"series",q:"Select Series",type:"dropdown"},
- {key:"power",q:"Power available"},
- {key:"discount",q:"Discount (%)"},
- {key:"confirm",q:"Go Ahead? (yes/no)"}
+ {key:"name", q:"Enter customer name"},
+ {key:"area", q:"Which Area ?"},
+
+ // 👉 NEW QUESTIONS
+ {key:"rooms", q:"How many rooms to be air-conditioned ?"},
+ {key:"room_size", q:"Size of each room (sq ft)? Enter number only"},
+ {key:"approx_area", q:"Approximate Area (sq ft)?"},
+
+ // 👉 EXISTING FLOW CONTINUES
+ {key:"series", q:"Select Series", type:"dropdown"},
+ {key:"power", q:"Power available"},
+ {key:"discount", q:"Discount (%)"},
+ {key:"confirm", q:"Go Ahead? (yes/no)"}
 ];
 
 let answers = {};
@@ -183,39 +183,204 @@ const pricing = {
 function addMessage(text,type){
  let d=document.createElement("div");
  d.className="message "+type;
- d.innerText=text;
+ d.innerHTML=text;
  document.getElementById("chat-box").appendChild(d);
 }
 
 function ask(){
  let step=steps[index];
  if(!step){ finish(); return;}
+
  addMessage(step.q,"bot");
+
+ if(step.type==="dropdown") renderSeries();
+}
+
+function renderSeries(){
+ let div=document.createElement("div");
+ div.innerHTML=`
+ <label><input type="checkbox" name="series" value="G" onchange="selectSeries(this)"> G</label><br>
+ <label><input type="checkbox" name="series" value="JZ" onchange="selectSeries(this)"> JZ</label><br>
+ <label><input type="checkbox" name="series" value="AMZ" onchange="selectSeries(this)"> AMZ</label>
+ <div id="tonnage"></div>
+ `;
+ document.getElementById("chat-box").appendChild(div);
+}
+
+function selectSeries(el){
+ document.querySelectorAll('input[name="series"]').forEach(cb=>{
+   if(cb!==el) cb.checked=false;
+ });
+
+ if(!el.checked) return;
+
+ answers.series=el.value;
+ renderTable(el.value);
+}
+
+function renderTable(series){
+ let div=document.getElementById("tonnage");
+
+ div.innerHTML=`
+ <table border="1">
+ <tr><th>Ton</th><th>Price</th><th>Qty</th></tr>
+ ${["1","1.5","1.9"].map(t=>`
+ <tr>
+ <td>${t}</td>
+ <td>${pricing[series][t]}</td>
+ <td><input type="number" id="q-${t}" value="0" onchange="calc()"></td>
+ </tr>`).join("")}
+ </table>
+ <div id="totals"></div>
+ <button onclick="confirmTonnage()">Continue</button>
+ `;
+}
+
+function calc(){
+ let s=answers.series;
+ let total=0;
+ let tonData={};
+
+ ["1","1.5","1.9"].forEach(t=>{
+   let q=parseInt(document.getElementById(`q-${t}`).value||0);
+   tonData[t]=q;
+   total+=pricing[s][t]*q;
+ });
+
+ answers.tonnage=tonData;
+
+ let gst=total*0.18;
+ let grand=total+gst;
+
+ document.getElementById("totals").innerHTML=
+ `Total:${total}<br>GST:${gst.toFixed(0)}<br>Grand:${grand.toFixed(0)}`;
+}
+
+function confirmTonnage(){
+ let summary=[];
+
+ Object.entries(answers.tonnage).forEach(([t,q])=>{
+   if(q>0) summary.push(`${t} Ton × ${q}`);
+ });
+
+ addMessage(summary.join(", ")+" selected","user");
+ index++;
+ ask();
+}
+
+function checkPower(){
+ let p=parseFloat(answers.power);
+ let t=answers.tonnage;
+
+ let req=(t["1"]*0.2)+(t["1.5"]*0.3)+(t["1.9"]*0.4);
+
+ addMessage(`Required:${req.toFixed(1)} | Available:${p} → ${req<=p?"✅ Possible":"❌ Not Possible"}`,"bot");
+}
+
+function showInvoice(){
+ let s=answers.series;
+ let t=answers.tonnage;
+
+ let total=0;
+ ["1","1.5","1.9"].forEach(k=>{
+   total+=pricing[s][k]*(t[k]||0);
+ });
+
+ let d=parseFloat(answers.discount||0);
+ let disc=total*d/100;
+ let net=total-disc;
+ let gst=net*0.18;
+ let grand=net+gst;
+
+ addMessage(`
+ <div class="invoice-card">
+ <div class="invoice-row"><span>Subtotal</span><span>₹${total}</span></div>
+ <div class="invoice-row"><span>Discount (${d}%)</span><span>-₹${disc.toFixed(0)}</span></div>
+ <div class="invoice-divider"></div>
+ <div class="invoice-row"><span>Net</span><span>₹${net.toFixed(0)}</span></div>
+ <div class="invoice-row"><span>GST</span><span>₹${gst.toFixed(0)}</span></div>
+ <div class="invoice-divider"></div>
+ <div class="invoice-row invoice-total"><span>Grand</span><span>₹${grand.toFixed(0)}</span></div>
+ </div>
+ `,"bot");
 }
 
 function sendAnswer(){
- let val=document.getElementById("answer").value.trim();
- if(!val) return;
-
  let step=steps[index];
- answers[step.key]=val;
+ let val=document.getElementById("answer").value;
 
+ if(!val && step.type!=="dropdown"){ alert("Enter value"); return;}
+
+ answers[step.key]=val;
  addMessage(val,"user");
+
+ if(step.key==="power") checkPower();
+ if(step.key==="discount") showInvoice();
 
  index++;
  document.getElementById("answer").value="";
  ask();
+ if(["rooms","room_size","approx_area","power","discount"].includes(step.key)){
+    if(isNaN(val)){
+        alert("Please enter only numbers (no units like sqft)");
+        return;
+    }
 }
-
-function goBack(){
- if(index>0){ index--; ask(); }
 }
 
 function finish(){
- addMessage("Chat completed","bot");
+
+ if(answers.confirm.toLowerCase() === "yes"){
+
+     addMessage(`
+     <button onclick="generateQuote()">📄 Generate Quote</button>
+     `,"bot");
+
+ } else {
+
+     addMessage("Saving your details...","bot");
+     generateQuote(); // still save
+
+ }
 }
 
-/* Calculator */
+function showGenerateButton(){
+ addMessage(`<button onclick="generateQuote()">Generate Quote</button>`,"bot");
+}
+
+function generateQuote(){
+
+ console.log("Sending data:", answers);
+
+ fetch("/save-chat/",{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json",
+   "X-CSRFToken":getCookie("csrftoken")
+  },
+  body:JSON.stringify(answers)
+ })
+ .then(r=>r.json())
+ .then(d=>{
+   alert("Saved Successfully");
+
+   // redirect to records page
+   window.location.href = "/calla-records/";
+ })
+ .catch(err=>{
+   console.error("Error:", err);
+ });
+}
+
+function getCookie(name){
+ let v=null;
+ document.cookie.split(";").forEach(c=>{
+ if(c.trim().startsWith(name+"=")) v=c.split("=")[1];
+ });
+ return v;
+}
+
+/* calculator */
 let d=document.getElementById("calc-display");
 function append(v){d.value+=v;}
 function clearDisplay(){d.value="";}
@@ -225,4 +390,5 @@ function calculate(){try{d.value=eval(d.value);}catch{d.value="Error";}}
 ask();
 </script>
 
-{% endblock %}
+</body>
+</html>
